@@ -2,7 +2,7 @@
 // CoralSkin GT - Home Page Component
 // ==========================================
 
-import { testimonials } from '../data/products.js';
+import { isBankTransferEnabled } from '../data/products.js';
 import { fetchProducts, deriveBrands } from '../data/productService.js';
 import { createProductCard } from '../components/productCard.js';
 
@@ -102,7 +102,7 @@ export function renderHome() {
           <div class="feature-card reveal">
             <div class="feature-icon">💳</div>
             <h3>Pagos Fáciles</h3>
-            <p>Paga por transferencia Banco Industrial, depósito o contra entrega en zonas de cobertura.</p>
+            <p>${isBankTransferEnabled() ? 'Paga por transferencia Banco Industrial, depósito o contra entrega en zonas de cobertura.' : 'Paga contra entrega, en efectivo al recibir, en zonas de cobertura.'}</p>
           </div>
           <div class="feature-card reveal">
             <div class="feature-icon">🚚</div>
@@ -114,31 +114,6 @@ export function renderHome() {
             <h3>Asesoría Personalizada</h3>
             <p>Te ayudamos a elegir el tono y producto ideal para tu tipo de piel por WhatsApp.</p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Testimonials -->
-    <section class="testimonials-section section" id="testimonials-section">
-      <div class="testimonials-container">
-        <div class="section-header">
-          <h2>Opiniones de Nuestras Clientas</h2>
-          <p>La confianza y satisfacción de quienes ya compran en Coral Skin GT</p>
-        </div>
-        <div class="testimonials-grid">
-          ${testimonials.map((t, i) => `
-            <div class="testimonial-card reveal delay-${i + 1}">
-              <p class="testimonial-text">"${t.text}"</p>
-              <div class="testimonial-author">
-                <div class="testimonial-avatar">${t.initials}</div>
-                <div>
-                  <div class="testimonial-name">${t.name}</div>
-                  <div class="testimonial-role">${t.role}</div>
-                  <div class="testimonial-stars">${'★'.repeat(t.stars)}</div>
-                </div>
-              </div>
-            </div>
-          `).join('')}
         </div>
       </div>
     </section>

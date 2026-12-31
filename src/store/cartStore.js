@@ -2,13 +2,15 @@
 // CoralSkin GT - Cart Store (localStorage)
 // ==========================================
 
+import { expireLaunchPrice } from '../lib/pricing.js';
+
 const CART_STORAGE_KEY = 'coralskin_cart_v1';
 const listeners = new Set();
 
 export function getCart() {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    return raw ? JSON.parse(raw).map(item => expireLaunchPrice(item)) : [];
   } catch (e) {
     console.error('Error reading cart from localStorage', e);
     return [];
@@ -39,6 +41,8 @@ export function addToCart(product, qty = 1) {
       brand: product.brand,
       tone: product.tone || '',
       price: product.price,
+      regularPrice: product.regularPrice || null,
+      launchEndsAt: product.launchEndsAt || null,
       emoji: product.emoji || '✨',
       color: product.color || '#E8B4B8',
       stock: product.stock || 10,
@@ -48,6 +52,24 @@ export function addToCart(product, qty = 1) {
 
   saveCart(cart);
   return cart;
+}
+
+/** Actualiza el carrito guardado con los precios vigentes. Devuelve true si algo cambió. */
+export function syncCartPrices(products) {
+  let changed = false;
+  const cart = getCart().map(item => {
+    const product = products.find(p => p.id === item.id);
+    if (!product || product.price === item.price) return item;
+    changed = true;
+    return {
+      ...item,
+      price: product.price,
+      regularPrice: product.regularPrice || null,
+      launchEndsAt: product.launchEndsAt || null,
+    };
+  });
+  if (changed) saveCart(cart);
+  return changed;
 }
 
 export function updateQuantity(productId, qty) {

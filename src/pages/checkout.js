@@ -3,7 +3,7 @@
 // ==========================================
 
 import { getCart, getCartSubtotal, clearCart } from '../store/cartStore.js';
-import { storeConfig } from '../data/products.js';
+import { storeConfig, isBankTransferEnabled } from '../data/products.js';
 import { createOrder } from '../lib/supabase.js';
 
 export function renderCheckout() {
@@ -11,6 +11,7 @@ export function renderCheckout() {
   const subtotal = getCartSubtotal();
   const defaultShipping = storeConfig.shippingOptions[0];
   const initialTotal = subtotal + defaultShipping.price;
+  const bankEnabled = isBankTransferEnabled();
 
   if (cart.length === 0) {
     return `
@@ -143,6 +144,7 @@ export function renderCheckout() {
                 </div>
 
                 <div class="payment-methods-grid">
+                  ${bankEnabled ? `
                   <label class="payment-method-card selected" id="pm-card-transferencia">
                     <input type="radio" name="paymentMethod" value="transferencia" checked />
                     <div class="pm-icon">💳</div>
@@ -161,8 +163,9 @@ export function renderCheckout() {
                     </div>
                   </label>
 
-                  <label class="payment-method-card" id="pm-card-contra_entrega">
-                    <input type="radio" name="paymentMethod" value="contra_entrega" />
+                  ` : ''}
+                  <label class="payment-method-card ${bankEnabled ? '' : 'selected'}" id="pm-card-contra_entrega">
+                    <input type="radio" name="paymentMethod" value="contra_entrega" ${bankEnabled ? '' : 'checked'} />
                     <div class="pm-icon">📦</div>
                     <div class="pm-info">
                       <strong>Pago Contra Entrega</strong>
@@ -171,6 +174,7 @@ export function renderCheckout() {
                   </label>
                 </div>
 
+                ${bankEnabled ? `
                 <!-- Bank details box -->
                 <div id="bank-details-box" class="bank-details-box animate-fade-in">
                   <div class="bank-box-header">
@@ -205,6 +209,7 @@ export function renderCheckout() {
                     💡 Al completar tu pedido, serás dirigido a enviar tu comprobante a nuestro WhatsApp oficial para despacho inmediato.
                   </p>
                 </div>
+                ` : ''}
               </div>
 
               <!-- Section 4: Notas adicionales -->
@@ -313,6 +318,7 @@ export function initCheckoutPage() {
       document.querySelectorAll('.payment-method-card').forEach(card => card.classList.remove('selected'));
       e.target.closest('.payment-method-card').classList.add('selected');
 
+      if (!bankBox) return;
       if (e.target.value === 'contra_entrega') {
         bankBox.style.display = 'none';
       } else {

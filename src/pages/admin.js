@@ -90,13 +90,11 @@ async function insertProduct(data) {
 async function uploadImage(file, productId) {
   const ext = file.name.split('.').pop();
   const fileName = `${productId}-${Date.now()}.${ext}`;
-  const key = getSupabaseKey();
 
   const res = await fetch(storageUrl(`object/product-images/${fileName}`), {
     method: 'POST',
     headers: {
-      'apikey': key,
-      'Authorization': `Bearer ${key}`,
+      ...sbHeaders(), // La subida exige la sesión del administrador
       'Content-Type': file.type,
     },
     body: file,

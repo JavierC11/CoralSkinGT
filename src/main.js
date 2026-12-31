@@ -12,7 +12,7 @@ import { renderOrderSuccess, initOrderSuccessPage } from './pages/orderSuccess.j
 import { renderAdmin, initAdminPage } from './pages/admin.js';
 
 import { initCartDrawer, toggleCart, openCart } from './components/cart.js';
-import { addToCart, getCartCount, subscribeCart } from './store/cartStore.js';
+import { addToCart, getCartCount, subscribeCart, syncCartPrices } from './store/cartStore.js';
 import { fetchProducts } from './data/productService.js';
 
 // --- Router Registry ---
@@ -216,6 +216,11 @@ function init() {
 
   // Initial navigation
   navigate();
+
+  // Un carrito guardado puede tener precios viejos
+  fetchProducts().then(products => {
+    if (syncCartPrices(products) && getRoute() === '/checkout') navigate();
+  });
 }
 
 if (document.readyState === 'loading') {

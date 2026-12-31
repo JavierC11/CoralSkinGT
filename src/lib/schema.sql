@@ -51,21 +51,7 @@ ON public.order_items FOR INSERT
 TO anon, authenticated 
 WITH CHECK (true);
 
--- Política: Solo usuarios autenticados (Admin) pueden ver y modificar pedidos
-CREATE POLICY "Permitir lectura de pedidos al admin" 
-ON public.orders FOR SELECT 
-TO authenticated 
-USING (true);
-
-CREATE POLICY "Permitir lectura de items al admin" 
-ON public.order_items FOR SELECT 
-TO authenticated 
-USING (true);
-
-CREATE POLICY "Permitir actualizar pedidos al admin" 
-ON public.orders FOR UPDATE 
-TO authenticated 
-USING (true);
+-- Lectura y modificación solo para administradores: ejecutar después admin_permissions.sql
 
 -- Índices para búsquedas rápidas
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON public.orders(created_at DESC);

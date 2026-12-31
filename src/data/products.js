@@ -195,8 +195,8 @@ export const products = [
   },
   {
     id: 'prod-11',
-    name: 'Major Headlines Double Take Crème & Powder Blush Duo',
-    fullName: 'MINO MAJOR HEADLINES DOUBLE TAKE CREME & POWDER BLUSH DUO',
+    name: 'Mini Major Headlines Double Take Crème & Powder Blush Duo',
+    fullName: 'MINI MAJOR HEADLINES DOUBLE TAKE CREME & POWDER BLUSH DUO',
     brand: 'Patrick Ta',
     brandSlug: 'patrickta',
     category: 'Rostro',
@@ -603,7 +603,7 @@ export const storeConfig = {
   bankInfo: {
     bank: 'Banco Industrial',
     accountType: 'Cuenta de Ahorro',
-    accountNumber: '12345678',
+    accountNumber: '', // Vacío = transferencia y depósito ocultos en la tienda
     beneficiary: 'Heizel Giron',
   },
   shippingOptions: [
@@ -612,26 +612,6 @@ export const storeConfig = {
   ],
 };
 
-export const testimonials = [
-  {
-    name: 'María José R.',
-    initials: 'MJ',
-    role: 'Cliente frecuente',
-    text: 'Los productos son 100% originales de Sephora y los precios son súper justos. ¡El Lip Oil de Rare Beauty me llegó en perfecto estado!',
-    stars: 5,
-  },
-  {
-    name: 'Andrea L.',
-    initials: 'AL',
-    role: 'Maquillista profesional',
-    text: 'Conseguir productos de Rhode, Patrick Ta y The Ordinary en Guatemala sin complicaciones ha sido una maravilla con Coral Skin GT.',
-    stars: 5,
-  },
-  {
-    name: 'Sofía C.',
-    initials: 'SC',
-    role: 'Cliente verificada',
-    text: 'Excelente atención por WhatsApp, el proceso de pedido es rapidísimo y el paquete viene protegido con mucho cariño.',
-    stars: 5,
-  },
-];
+export function isBankTransferEnabled() {
+  return Boolean(storeConfig.bankInfo.accountNumber);
+}

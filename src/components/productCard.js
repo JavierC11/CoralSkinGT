@@ -2,6 +2,8 @@
 // CoralSkin GT - Product Card Component
 // ==========================================
 
+import { formatLaunchEnd } from '../lib/pricing.js';
+
 export function createProductCard(product, index = 0) {
   const badgeMap = {
     new: { text: 'Nuevo', class: 'badge-new' },
@@ -94,8 +96,10 @@ export function createProductCard(product, index = 0) {
         ${product.benefit ? `<p class="product-benefit">${product.benefit}</p>` : ''}
 
         <div class="product-footer">
-          <div class="product-price">
+          <div class="product-price" data-price="${product.price}">
+            ${product.regularPrice ? `<s class="price-regular">Q${product.regularPrice}</s>` : ''}
             <span class="currency">Q</span>${product.price}
+            ${product.regularPrice ? `<span class="price-launch-note">Precio de lanzamiento hasta el ${formatLaunchEnd(product.launchEndsAt)}</span>` : ''}
           </div>
           
           <button type="button" class="btn btn-primary btn-sm btn-add-cart-inline btn-add-cart" data-id="${product.id}">

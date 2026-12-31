@@ -47,22 +47,10 @@ CREATE TRIGGER set_updated_at
 -- 3. Row Level Security
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 
--- Políticas: lectura pública, escritura solo autenticados
+-- Lectura pública. Escritura solo para administradores: ejecutar después admin_permissions.sql
 DROP POLICY IF EXISTS "Lectura publica productos" ON public.products;
 CREATE POLICY "Lectura publica productos"
   ON public.products FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Insertar productos" ON public.products;
-CREATE POLICY "Insertar productos"
-  ON public.products FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-
-DROP POLICY IF EXISTS "Actualizar productos" ON public.products;
-CREATE POLICY "Actualizar productos"
-  ON public.products FOR UPDATE USING (auth.role() = 'authenticated');
-
-DROP POLICY IF EXISTS "Eliminar productos" ON public.products;
-CREATE POLICY "Eliminar productos"
-  ON public.products FOR DELETE USING (auth.role() = 'authenticated');
 
 -- 4. Insertar los 30 productos del inventario
 INSERT INTO public.products (product_id, name, full_name, brand, brand_slug, category, category_slug, type, tone, price, stock, status, badge, description, benefit, color, emoji) VALUES
@@ -76,7 +64,7 @@ INSERT INTO public.products (product_id, name, full_name, brand, brand_slug, cat
 ('prod-08', 'Soft Pinch Tinted Lip Oil Stain', 'SOFT PINCH TINTED LIP OIL STAIN', 'Rare Beauty', 'rare', 'Labios', 'labios', 'Lip Oil', 'Joy', 310, 1, 'available', 'bestseller', 'Aceite labial coral brillante que aporta energía y frescura.', '💧 Hidratación · 🌟 Glossy jugoso · 🐰 Vegano', '#F07865', '💄'),
 ('prod-09', 'Niacinamide 10% + Zinc 1% Serum', 'NIACINAMIDE 10% + ZINC 1% SERUM FOR OIL SKIN', 'The Ordinary', 'theordinary', 'Skin Care', 'skincare', 'Skin Care', '', 105, 2, 'available', 'bestseller', 'Sérum que regula sebo y reduce imperfecciones.', '✨ Minimiza poros · ⚡ Controla brillo · 🧴 Mejora textura', '#E4ECF0', '💧'),
 ('prod-10', 'Hyaluronic Acid 2% + B5 Hydrating Serum', 'HYALURONIC ACID 2% + B5 HYDRATING SERUM WITH CERAMIDES', 'The Ordinary', 'theordinary', 'Skin Care', 'skincare', 'Skin Care', '', 148, 1, 'available', NULL, 'Sérum hidratante con ácido hialurónico y vitamina B5.', '💦 Hidratación profunda · 🛡️ Refuerza barrera · 🌸 Piel suave', '#D8EFF5', '💦'),
-('prod-11', 'Major Headlines Double Take Crème & Powder Blush Duo', 'MINO MAJOR HEADLINES DOUBLE TAKE CREME & POWDER BLUSH DUO', 'Patrick Ta', 'patrickta', 'Rostro', 'rostro', 'Rubor', 'She Goes To The Gym', 320, 2, 'available', 'new', 'Dúo de rubor crema + polvo en tono rosado vibrante.', '🎨 Versatilidad · 🌟 Acabado modulable · 🕒 Larga duración', '#E45B78', '💖'),
+('prod-11', 'Mini Major Headlines Double Take Crème & Powder Blush Duo', 'MINI MAJOR HEADLINES DOUBLE TAKE CREME & POWDER BLUSH DUO', 'Patrick Ta', 'patrickta', 'Rostro', 'rostro', 'Rubor', 'She Goes To The Gym', 320, 2, 'available', 'new', 'Dúo de rubor crema + polvo en tono rosado vibrante.', '🎨 Versatilidad · 🌟 Acabado modulable · 🕒 Larga duración', '#E45B78', '💖'),
 ('prod-12', 'Mini Positive Light Liquid Luminizer', 'MINI POSITIVE LIQUID LUMINIZER', 'Rare Beauty', 'rare', 'Rostro', 'rostro', 'Iluminador', 'Flaunt', 240, 1, 'available', NULL, 'Iluminador líquido dorado que aporta brillo radiante.', '🌞 Luminosidad · 💧 Fórmula ligera · 🐰 Vegano', '#F4D06F', '✨'),
 ('prod-13', 'Mini Soft Pop Blush Stick', 'MINI SOFT POP BLUSH STICK', 'By Mario', 'bymario', 'Rostro', 'rostro', 'Rubor', 'Pale Petal', 218, 1, 'available', NULL, 'Rubor en barra rosa suave para un look natural.', '🎨 Textura cremosa · 🌿 Fácil de aplicar · 🌞 Acabado fresco', '#F1A7B4', '🌸'),
 ('prod-14', 'The Acne Set with Salicylic Acid', 'THE ACNE SET WITH SALICYLIC ACID', 'The Ordinary', 'theordinary', 'Skin Care', 'skincare', 'Skin Care', '', 226, 1, 'available', 'bestseller', 'Kit con ácido salicílico para combatir imperfecciones.', '🧼 Reduce brotes · ⚡ Controla grasa · ✨ Mejora textura', '#D0E3EB', '📦'),
@@ -112,23 +100,10 @@ ON CONFLICT (product_id) DO UPDATE SET
 INSERT INTO storage.buckets (id, name, public) VALUES ('product-images', 'product-images', true)
 ON CONFLICT (id) DO NOTHING;
 
--- 6. Políticas de storage: subir y leer imágenes públicamente
+-- 6. Políticas de storage: leer imágenes públicamente
 DROP POLICY IF EXISTS "Lectura publica imagenes" ON storage.objects;
 CREATE POLICY "Lectura publica imagenes"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'product-images');
 
-DROP POLICY IF EXISTS "Subir imagenes productos" ON storage.objects;
-CREATE POLICY "Subir imagenes productos"
-  ON storage.objects FOR INSERT
-  WITH CHECK (bucket_id = 'product-images' AND auth.role() = 'authenticated');
-
-DROP POLICY IF EXISTS "Actualizar imagenes productos" ON storage.objects;
-CREATE POLICY "Actualizar imagenes productos"
-  ON storage.objects FOR UPDATE
-  USING (bucket_id = 'product-images' AND auth.role() = 'authenticated');
-
-DROP POLICY IF EXISTS "Eliminar imagenes productos" ON storage.objects;
-CREATE POLICY "Eliminar imagenes productos"
-  ON storage.objects FOR DELETE
-  USING (bucket_id = 'product-images' AND auth.role() = 'authenticated');
+-- Subir, actualizar y eliminar imágenes: ver admin_permissions.sql

@@ -277,7 +277,7 @@ export async function initCatalogFilters() {
         const waLink = card.querySelector('.btn-whatsapp');
         if (waLink) {
           const waMsg = encodeURIComponent(
-            `Hola Coral Skin GT! Me interesa el producto: ${card.querySelector('.product-name')?.textContent} (${card.querySelector('.product-brand')?.textContent}) Tono: ${variantTone} - Q${card.querySelector('.product-price')?.textContent?.replace(/[^\d]/g, '')}`
+            `Hola Coral Skin GT! Me interesa el producto: ${card.querySelector('.product-name')?.textContent} (${card.querySelector('.product-brand')?.textContent}) Tono: ${variantTone} - Q${card.querySelector('.product-price')?.dataset.price}`
           );
           waLink.href = `https://wa.me/50253481870?text=${waMsg}`;
         }

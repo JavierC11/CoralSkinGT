@@ -3,7 +3,7 @@
 // ==========================================
 
 import { getLatestOrder, generateWhatsAppOrderMessage } from '../lib/supabase.js';
-import { storeConfig } from '../data/products.js';
+import { storeConfig, isBankTransferEnabled } from '../data/products.js';
 
 export function renderOrderSuccess() {
   const order = getLatestOrder();
@@ -23,7 +23,8 @@ export function renderOrderSuccess() {
     `;
   }
 
-  const isTransferOrDeposit = order.paymentMethod === 'transferencia' || order.paymentMethod === 'deposito';
+  const isTransferOrDeposit = isBankTransferEnabled() &&
+    (order.paymentMethod === 'transferencia' || order.paymentMethod === 'deposito');
   const whatsappUrl = `https://wa.me/${storeConfig.whatsappNumber}?text=${generateWhatsAppOrderMessage(order)}`;
 
   return `

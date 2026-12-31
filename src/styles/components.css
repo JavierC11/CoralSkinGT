@@ -757,6 +757,25 @@
   color: var(--clr-text-light);
 }
 
+.product-footer .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.product-price .price-regular {
+  margin-right: 4px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-light);
+}
+
+.product-price .price-launch-note {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-light);
+}
+
 /* --- Testimonial Card --- */
 .testimonial-card {
   background: var(--clr-white);

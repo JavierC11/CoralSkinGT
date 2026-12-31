@@ -51,6 +51,8 @@ export async function createOrder(orderData, items) {
     try {
       const url = getSupabaseUrl();
       const key = getSupabaseKey();
+      // El id se genera aquí porque la tienda no tiene permiso de leer pedidos
+      const orderId = crypto.randomUUID();
 
       const res = await fetch(`${url}/rest/v1/orders`, {
         method: 'POST',
@@ -58,9 +60,10 @@ export async function createOrder(orderData, items) {
           'Content-Type': 'application/json',
           'apikey': key,
           'Authorization': `Bearer ${key}`,
-          'Prefer': 'return=representation',
+          'Prefer': 'return=minimal',
         },
         body: JSON.stringify({
+          id: orderId,
           order_number: orderNumber,
           customer_name: orderPayload.customerName,
           customer_phone: orderPayload.customerPhone,
@@ -78,9 +81,6 @@ export async function createOrder(orderData, items) {
       });
 
       if (res.ok) {
-        const [savedOrder] = await res.json();
-        const orderId = savedOrder ? savedOrder.id : 'order-' + Date.now();
-
         // Insert order items
         if (items && items.length) {
           const itemsPayload = items.map(item => ({
@@ -93,7 +93,7 @@ export async function createOrder(orderData, items) {
             subtotal: item.price * item.quantity,
           }));
 
-          await fetch(`${url}/rest/v1/order_items`, {
+          const itemsRes = await fetch(`${url}/rest/v1/order_items`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -102,6 +102,9 @@ export async function createOrder(orderData, items) {
             },
             body: JSON.stringify(itemsPayload),
           });
+          if (!itemsRes.ok) {
+            console.warn('Order items were not saved:', itemsRes.status, await itemsRes.text());
+          }
         }
 
         saveOrderLocally({ ...orderPayload, id: orderId, items });

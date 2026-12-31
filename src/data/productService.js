@@ -5,6 +5,7 @@
 // products.js if the network request fails.
 
 import { getSupabaseUrl, getSupabaseKey, isSupabaseConfigured } from '../lib/supabase.js';
+import { resolvePrice } from '../lib/pricing.js';
 import { products as localProducts, categories as localCategories, brands as localBrands } from './products.js';
 
 // In-memory cache so we don't re-fetch on every page navigation
@@ -61,7 +62,7 @@ export async function fetchProducts() {
       categorySlug: row.category_slug,
       type: row.type || '',
       tone: row.tone || '',
-      price: Number(row.price),
+      ...resolvePrice(row),
       stock: Number(row.stock),
       status: row.status || 'available',
       badge: row.badge || null,
